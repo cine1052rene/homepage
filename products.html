@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handly — 상품</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<div class="section" style="padding-top:32px">
+  <div class="products-layout">
+    <!-- 필터 사이드바 -->
+    <aside class="filter-panel">
+      <div class="filter-title" data-i18n="products.all"></div>
+      <div class="filter-list" id="filterList"></div>
+    </aside>
+
+    <!-- 상품 목록 -->
+    <div class="products-main">
+      <div class="toolbar">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="searchInput" data-i18n-ph="products.search" oninput="renderProducts()">
+        </div>
+        <select class="sort-select" id="sortSelect" onchange="renderProducts()">
+          <option value="latest"    data-i18n="products.sort.latest"></option>
+          <option value="price_asc" data-i18n="products.sort.low"></option>
+          <option value="price_desc"data-i18n="products.sort.high"></option>
+        </select>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">🔍</div>
+        <p data-i18n="products.none"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+let activeCat = new URLSearchParams(location.search).get('cat') || '';
+
+function renderFilters() {
+  const cats = Store.getCategories();
+  document.getElementById('filterList').innerHTML =
+    `<div class="filter-item ${activeCat===''?'active':''}" onclick="setCat('')">
+       <span class="filter-icon">🛍️</span>
+       <span data-i18n="products.all"></span>
+     </div>` +
+    cats.map(c => `
+    <div class="filter-item ${activeCat===c.id?'active':''}" onclick="setCat('${c.id}')">
+      <span class="filter-icon">${c.icon}</span>
+      <span>${catName(c)}</span>
+    </div>`).join('');
+  applyI18n();
+}
+
+function setCat(id) {
+  activeCat = id;
+  renderFilters();
+  renderProducts();
+}
+
+function renderProducts() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const sort   = document.getElementById('sortSelect').value;
+  let list = Store.getProducts();
+
+  if (activeCat) list = list.filter(p => p.category === activeCat);
+  if (search)    list = list.filter(p => productTitle(p).toLowerCase().includes(search));
+
+  if (sort === 'price_asc')  list.sort((a,b) => a.price - b.price);
+  if (sort === 'price_desc') list.sort((a,b) => b.price - a.price);
+  if (sort === 'latest')     list.sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+
+  const grid  = document.getElementById('productGrid');
+  const empty = document.getElementById('emptyState');
+  if (list.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = list.map(p => productCard(p)).join('');
+  }
+  // sort option labels 갱신
+  document.querySelectorAll('#sortSelect option').forEach(o => { if(o.dataset.i18n) o.textContent = t(o.dataset.i18n); });
+}
+
+function onLangChange() { initPage(); renderFilters(); renderProducts(); }
+
+initPage();
+renderFilters();
+renderProducts();
+</script>
+</body>
+</html>

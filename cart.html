@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handly — 장바구니</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<div class="cart-page">
+  <h1 class="page-title" data-i18n="cart.title"></h1>
+  <p class="page-sub" style="margin-bottom:24px"></p>
+
+  <div id="cartContent"></div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+function renderCart() {
+  const items  = Store.getCart();
+  const el     = document.getElementById('cartContent');
+
+  if (items.length === 0) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <p data-i18n="cart.empty"></p>
+        <button class="btn-primary" onclick="location.href='products.html'" style="margin-top:16px">쇼핑 계속하기</button>
+      </div>`;
+    applyI18n(); return;
+  }
+
+  let total = 0;
+  const itemsHtml = items.map(item => {
+    const p = Store.getProductById(item.productId);
+    if (!p) return '';
+    total += p.price * item.qty;
+    return `
+      <div class="cart-item">
+        <img src="${p.image}" alt="${productTitle(p)}" onerror="this.src='https://picsum.photos/seed/fallback/100/100'">
+        <div class="cart-item-info">
+          <div class="cart-item-title">${productTitle(p)}</div>
+          <div class="cart-item-price">${Store.formatPrice(p.price)} × ${item.qty}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800;color:var(--primary);margin-bottom:8px">${Store.formatPrice(p.price * item.qty)}</div>
+          <button class="cart-remove" onclick="removeItem('${item.productId}')" data-i18n="cart.remove"></button>
+        </div>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = itemsHtml + `
+    <div class="cart-summary" style="margin-top:20px">
+      <div class="cart-total-row">
+        <span data-i18n="cart.total"></span>
+        <span class="cart-total-price">${Store.formatPrice(total)}</span>
+      </div>
+      <button class="btn-checkout" onclick="checkout()" data-i18n="cart.checkout"></button>
+    </div>`;
+  applyI18n();
+}
+
+function removeItem(id) {
+  Store.removeFromCart(id);
+  renderNav();
+  renderCart();
+}
+
+function checkout() {
+  if (!Auth.getCurrentUser()) {
+    if (confirm(t('msg.login_required') + '\n로그인 페이지로 이동할까요?')) location.href = 'auth.html';
+    return;
+  }
+  Store.clearCart();
+  renderNav();
+  document.getElementById('cartContent').innerHTML = `
+    <div class="empty-state" style="padding:60px 20px">
+      <div class="empty-icon">🎉</div>
+      <p style="font-size:1.1rem;font-weight:700;color:var(--text)" data-i18n="cart.done"></p>
+      <button class="btn-primary" onclick="location.href='products.html'" style="margin-top:20px">쇼핑 계속하기</button>
+    </div>`;
+  applyI18n();
+}
+
+function onLangChange() { initPage(); renderCart(); }
+
+initPage();
+renderCart();
+</script>
+</body>
+</html>

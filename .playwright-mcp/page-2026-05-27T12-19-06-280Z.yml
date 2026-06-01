@@ -1,0 +1,49 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link "🌿 Handly" [ref=e4] [cursor=pointer]:
+        - /url: index.html
+      - generic [ref=e5]:
+        - link "홈" [ref=e6] [cursor=pointer]:
+          - /url: index.html
+        - link "쇼핑" [ref=e7] [cursor=pointer]:
+          - /url: products.html
+        - link "장바구니" [ref=e8] [cursor=pointer]:
+          - /url: cart.html
+        - link "로그인" [ref=e9] [cursor=pointer]:
+          - /url: auth.html
+        - link "회원가입" [ref=e10] [cursor=pointer]:
+          - /url: auth.html?tab=register
+        - button "EN" [ref=e11] [cursor=pointer]
+  - generic [ref=e13]:
+    - generic [ref=e14]: 🌿 Handly
+    - generic [ref=e15]:
+      - generic [ref=e16] [cursor=pointer]: 로그인
+      - generic [ref=e17] [cursor=pointer]: 회원가입
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]: 이메일
+        - textbox "admin@handly.com" [ref=e21]
+      - generic [ref=e22]:
+        - generic [ref=e23]: 비밀번호
+        - textbox "••••••••" [ref=e24]
+      - button "로그인" [ref=e25] [cursor=pointer]
+      - generic [ref=e26] [cursor=pointer]: 계정이 없으신가요? 회원가입 →
+    - generic [ref=e27]:
+      - strong [ref=e28]: 테스트 계정
+      - text: "관리자: admin@handly.com / admin123"
+      - text: "작가(승인): minjicraft@email.com / seller123"
+      - text: "작가(대기): jiwon.hands@email.com / seller123"
+      - text: "구매자: buyer1@email.com / buyer123"
+  - contentinfo [ref=e29]:
+    - generic [ref=e30]:
+      - generic [ref=e31]:
+        - generic [ref=e32]: 🌿 Handly
+        - paragraph [ref=e33]: © 2025 Handly. 손으로 만든 이야기.
+      - generic [ref=e34]:
+        - link "쇼핑" [ref=e35] [cursor=pointer]:
+          - /url: products.html
+        - link "작가로 입점하기" [ref=e36] [cursor=pointer]:
+          - /url: auth.html?tab=register&role=seller
+        - link "장바구니" [ref=e37] [cursor=pointer]:
+          - /url: cart.html

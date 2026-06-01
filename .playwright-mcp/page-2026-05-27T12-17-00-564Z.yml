@@ -1,0 +1,124 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link "🌿 Handly" [ref=e4] [cursor=pointer]:
+        - /url: index.html
+      - generic [ref=e5]:
+        - link "홈" [ref=e6] [cursor=pointer]:
+          - /url: index.html
+        - link "쇼핑" [ref=e7] [cursor=pointer]:
+          - /url: products.html
+        - link "장바구니" [ref=e8] [cursor=pointer]:
+          - /url: cart.html
+        - link "로그인" [ref=e9] [cursor=pointer]:
+          - /url: auth.html
+        - link "회원가입" [ref=e10] [cursor=pointer]:
+          - /url: auth.html?tab=register
+        - button "EN" [ref=e11] [cursor=pointer]
+  - generic [ref=e13]:
+    - generic [ref=e14]: ✦ 검증된 핸드메이드 마켓
+    - heading "손으로 만든 특별한 이야기" [level=1] [ref=e15]:
+      - text: 손으로 만든
+      - text: 특별한 이야기
+    - paragraph [ref=e16]:
+      - text: 입점 심사를 통과한 작가들의
+      - text: 진짜 핸드메이드 작품을 만나보세요
+    - generic [ref=e17]:
+      - button "상품 둘러보기" [ref=e18] [cursor=pointer]
+      - button "작가로 입점하기" [ref=e19] [cursor=pointer]
+  - generic [ref=e20]:
+    - generic [ref=e21]:
+      - heading "카테고리" [level=2] [ref=e22]
+      - link "→" [ref=e23] [cursor=pointer]:
+        - /url: products.html
+    - generic [ref=e24]:
+      - generic [ref=e25] [cursor=pointer]:
+        - generic [ref=e26]: 💍
+        - generic [ref=e27]: 액세서리 · 주얼리
+      - generic [ref=e28] [cursor=pointer]:
+        - generic [ref=e29]: 🧵
+        - generic [ref=e30]: 패브릭 · 소품
+      - generic [ref=e31] [cursor=pointer]:
+        - generic [ref=e32]: 🎨
+        - generic [ref=e33]: 그림 · 일러스트
+  - generic [ref=e35]:
+    - generic [ref=e36]:
+      - heading "주목할 작품" [level=2] [ref=e37]
+      - link "section.more" [ref=e38] [cursor=pointer]:
+        - /url: products.html
+    - generic [ref=e39]:
+      - generic [ref=e40] [cursor=pointer]:
+        - img "미니 캔버스 추상화" [ref=e42]
+        - generic [ref=e43]:
+          - paragraph [ref=e44]: 박서연
+          - heading "미니 캔버스 추상화" [level=3] [ref=e45]
+          - generic [ref=e46]:
+            - generic [ref=e47]: ₩45,000
+            - button [ref=e48]
+      - generic [ref=e49] [cursor=pointer]:
+        - img "수채화 꽃다발" [ref=e51]
+        - generic [ref=e52]:
+          - paragraph [ref=e53]: 박서연
+          - heading "수채화 꽃다발" [level=3] [ref=e54]
+          - generic [ref=e55]:
+            - generic [ref=e56]: ₩30,000
+            - button [ref=e57]
+      - generic [ref=e58] [cursor=pointer]:
+        - img "고양이 일러스트 프린트" [ref=e60]
+        - generic [ref=e61]:
+          - paragraph [ref=e62]: 박서연
+          - heading "고양이 일러스트 프린트" [level=3] [ref=e63]
+          - generic [ref=e64]:
+            - generic [ref=e65]: ₩20,000
+            - button [ref=e66]
+      - generic [ref=e67] [cursor=pointer]:
+        - img "봄 풍경 아트 프린트" [ref=e69]
+        - generic [ref=e70]:
+          - paragraph [ref=e71]: 박서연
+          - heading "봄 풍경 아트 프린트" [level=3] [ref=e72]
+          - generic [ref=e73]:
+            - generic [ref=e74]: ₩25,000
+            - button [ref=e75]
+      - generic [ref=e76] [cursor=pointer]:
+        - img "핸드페인팅 에코백" [ref=e78]
+        - generic [ref=e79]:
+          - paragraph [ref=e80]: 이하은
+          - heading "핸드페인팅 에코백" [level=3] [ref=e81]
+          - generic [ref=e82]:
+            - generic [ref=e83]: ₩19,000
+            - button [ref=e84]
+      - generic [ref=e85] [cursor=pointer]:
+        - img "자수 쿠션커버" [ref=e87]
+        - generic [ref=e88]:
+          - paragraph [ref=e89]: 이하은
+          - heading "자수 쿠션커버" [level=3] [ref=e90]
+          - generic [ref=e91]:
+            - generic [ref=e92]: ₩28,000
+            - button [ref=e93]
+  - generic [ref=e94]:
+    - heading "Handly를 선택하는 이유" [level=2] [ref=e96]
+    - generic [ref=e97]:
+      - generic [ref=e98]:
+        - generic [ref=e99]: 🎖️
+        - generic [ref=e100]: 검증된 작가
+        - generic [ref=e101]: 모든 작가는 입점 심사를 거쳐 검증됩니다
+      - generic [ref=e102]:
+        - generic [ref=e103]: 🤝
+        - generic [ref=e104]: 직거래
+        - generic [ref=e105]: 작가와 구매자가 직접 연결됩니다
+      - generic [ref=e106]:
+        - generic [ref=e107]: ✨
+        - generic [ref=e108]: 세상에 하나뿐
+        - generic [ref=e109]: 어디에도 없는 유니크한 핸드메이드 작품
+  - contentinfo [ref=e110]:
+    - generic [ref=e111]:
+      - generic [ref=e112]:
+        - generic [ref=e113]: 🌿 Handly
+        - paragraph [ref=e114]: © 2025 Handly. 손으로 만든 이야기.
+      - generic [ref=e115]:
+        - link "쇼핑" [ref=e116] [cursor=pointer]:
+          - /url: products.html
+        - link "작가로 입점하기" [ref=e117] [cursor=pointer]:
+          - /url: auth.html?tab=register&role=seller
+        - link "장바구니" [ref=e118] [cursor=pointer]:
+          - /url: cart.html

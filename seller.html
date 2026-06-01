@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handly — 작가 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<div class="dashboard">
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-title" id="dashWelcome"></h1>
+      <p style="font-size:.88rem;color:var(--muted)" id="dashSub"></p>
+    </div>
+    <button class="btn-primary" id="addBtn" onclick="openAddModal()" style="display:none" data-i18n="seller.add"></button>
+  </div>
+
+  <!-- 대기 배너 -->
+  <div class="pending-banner" id="pendingBanner" style="display:none">
+    <h3 data-i18n="seller.pending_title"></h3>
+    <p  data-i18n="seller.pending_desc"></p>
+  </div>
+
+  <!-- 상품 테이블 -->
+  <div id="productSection" style="display:none">
+    <h2 style="font-size:1rem;font-weight:700;margin-bottom:14px" data-i18n="seller.my_products"></h2>
+    <table class="product-table" id="productTbl">
+      <thead>
+        <tr>
+          <th>이미지</th>
+          <th>상품명</th>
+          <th>가격</th>
+          <th>카테고리</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="productTbody"></tbody>
+    </table>
+    <div class="empty-state" id="productEmpty" style="display:none">
+      <div class="empty-icon">📦</div>
+      <p>등록된 상품이 없어요</p>
+    </div>
+  </div>
+</div>
+
+<!-- 상품 추가/수정 모달 -->
+<div class="modal-overlay" id="productModal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalTitle">상품 등록</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <input type="hidden" id="editId">
+    <div class="form-group">
+      <label class="form-label" data-i18n="seller.form.name"></label>
+      <input class="form-input" id="pName" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="seller.form.price"></label>
+      <input class="form-input" id="pPrice" type="number" min="0" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="seller.form.category"></label>
+      <select class="form-input" id="pCat"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="seller.form.desc"></label>
+      <textarea class="form-input" id="pDesc" rows="3" style="resize:vertical"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label" data-i18n="seller.form.image"></label>
+      <input class="form-input" id="pImage" placeholder="https://...">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn-primary" onclick="saveProduct()" style="flex:1" data-i18n="seller.form.save"></button>
+      <button onclick="closeModal()" style="flex:1;padding:12px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);font-family:inherit;font-weight:600;cursor:pointer" data-i18n="seller.form.cancel"></button>
+    </div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+let currentSeller = null;
+
+function init() {
+  if (!Auth.requireLogin()) return;
+  currentSeller = Auth.getCurrentUser();
+  if (currentSeller.role !== 'seller') { location.href = 'index.html'; return; }
+
+  document.getElementById('dashWelcome').textContent = `👋 ${currentSeller.name}`;
+  document.getElementById('dashSub').textContent = currentSeller.email;
+
+  if (currentSeller.status === 'pending') {
+    document.getElementById('pendingBanner').style.display = 'block';
+  } else {
+    document.getElementById('addBtn').style.display = 'inline-flex';
+    document.getElementById('productSection').style.display = 'block';
+    renderProducts();
+  }
+
+  // 카테고리 셀렉트 채우기
+  const sel = document.getElementById('pCat');
+  Store.getCategories().forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = catName(c);
+    sel.appendChild(opt);
+  });
+  applyI18n();
+}
+
+function renderProducts() {
+  const list  = Store.getProductsBySeller(currentSeller.id);
+  const tbody = document.getElementById('productTbody');
+  const empty = document.getElementById('productEmpty');
+  const tbl   = document.getElementById('productTbl');
+
+  if (list.length === 0) {
+    tbl.style.display   = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  tbl.style.display   = 'table';
+  empty.style.display = 'none';
+  const cats = Store.getCategories();
+  tbody.innerHTML = list.map(p => {
+    const cat = cats.find(c => c.id === p.category);
+    return `<tr>
+      <td><img src="${p.image}" alt="" onerror="this.src='https://picsum.photos/seed/fallback/100/100'"></td>
+      <td style="font-weight:700">${productTitle(p)}</td>
+      <td>${Store.formatPrice(p.price)}</td>
+      <td>${cat ? `${cat.icon} ${catName(cat)}` : ''}</td>
+      <td>
+        <button class="tbl-btn edit" onclick="openEditModal('${p.id}')" data-i18n="seller.edit"></button>
+        <button class="tbl-btn delete" onclick="deleteProduct('${p.id}')" data-i18n="seller.delete" style="margin-left:6px"></button>
+      </td>
+    </tr>`;
+  }).join('');
+  applyI18n();
+}
+
+function openAddModal() {
+  document.getElementById('editId').value = '';
+  document.getElementById('modalTitle').textContent = t('seller.add');
+  ['pName','pPrice','pDesc','pImage'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('productModal').classList.add('show');
+}
+
+function openEditModal(id) {
+  const p = Store.getProductById(id);
+  if (!p) return;
+  document.getElementById('editId').value  = id;
+  document.getElementById('modalTitle').textContent = t('seller.edit');
+  document.getElementById('pName').value   = p.title_ko;
+  document.getElementById('pPrice').value  = p.price;
+  document.getElementById('pCat').value    = p.category;
+  document.getElementById('pDesc').value   = p.desc_ko;
+  document.getElementById('pImage').value  = p.image;
+  document.getElementById('productModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('productModal').classList.remove('show'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('productModal')) closeModal(); }
+
+function saveProduct() {
+  const name  = document.getElementById('pName').value.trim();
+  const price = parseInt(document.getElementById('pPrice').value);
+  if (!name || !price) { alert('이름과 가격을 입력해주세요'); return; }
+
+  const data = {
+    title_ko: name, title_en: name,
+    price,
+    category: document.getElementById('pCat').value,
+    desc_ko: document.getElementById('pDesc').value,
+    desc_en: document.getElementById('pDesc').value,
+    image: document.getElementById('pImage').value || `https://picsum.photos/seed/${Store.newId('img')}/500/500`,
+  };
+
+  const editId = document.getElementById('editId').value;
+  if (editId) {
+    Store.updateProduct(editId, data);
+  } else {
+    Store.addProduct({ id: Store.newId('p'), sellerId: currentSeller.id, createdAt: new Date().toISOString().slice(0,10), ...data });
+  }
+  closeModal();
+  renderProducts();
+  showToast(t('msg.saved'));
+}
+
+function deleteProduct(id) {
+  if (!confirm('상품을 삭제할까요?')) return;
+  Store.deleteProduct(id);
+  renderProducts();
+  showToast(t('msg.deleted'));
+}
+
+function onLangChange() { initPage(); init(); }
+
+initPage();
+init();
+</script>
+</body>
+</html>

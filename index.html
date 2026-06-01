@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handly — 핸드메이드 직거래 마켓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<!-- 히어로 -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge" data-i18n="hero.badge"></div>
+    <h1 id="heroTitle"></h1>
+    <p id="heroSub"></p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="location.href='products.html'" data-i18n="hero.cta_shop"></button>
+      <button class="btn-outline" onclick="location.href='auth.html?tab=register&role=seller'" data-i18n="hero.cta_sell"></button>
+    </div>
+  </div>
+</section>
+
+<!-- 카테고리 -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title" data-i18n="section.categories"></h2>
+    <a href="products.html" class="section-more">→</a>
+  </div>
+  <div class="cat-grid" id="catGrid"></div>
+</div>
+
+<!-- 주목할 작품 -->
+<div style="background:var(--surface)">
+  <div class="section">
+    <div class="section-header">
+      <h2 class="section-title" data-i18n="section.featured"></h2>
+      <a href="products.html" class="section-more" id="moreLink">전체 보기</a>
+    </div>
+    <div class="product-grid" id="featuredGrid"></div>
+  </div>
+</div>
+
+<!-- Why Handly -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title" data-i18n="section.why"></h2>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-icon">🎖️</div>
+      <div class="why-title" data-i18n="why.verified.title"></div>
+      <div class="why-desc"  data-i18n="why.verified.desc"></div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">🤝</div>
+      <div class="why-title" data-i18n="why.direct.title"></div>
+      <div class="why-desc"  data-i18n="why.direct.desc"></div>
+    </div>
+    <div class="why-card">
+      <div class="why-icon">✨</div>
+      <div class="why-title" data-i18n="why.unique.title"></div>
+      <div class="why-desc"  data-i18n="why.unique.desc"></div>
+    </div>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+function renderHome() {
+  // 히어로 텍스트 (줄바꿈 처리)
+  document.getElementById('heroTitle').innerHTML = t('hero.title').replace('\n','<br>');
+  document.getElementById('heroSub').innerHTML   = t('hero.sub').replace('\n','<br>');
+
+  // 카테고리
+  const cats = Store.getCategories();
+  document.getElementById('catGrid').innerHTML = cats.map(c => `
+    <div class="cat-card" onclick="location.href='products.html?cat=${c.id}'">
+      <div class="cat-icon">${c.icon}</div>
+      <div class="cat-name">${catName(c)}</div>
+    </div>`).join('');
+
+  // 추천 상품 (최신 6개)
+  const products = Store.getProducts().slice(-6).reverse();
+  document.getElementById('featuredGrid').innerHTML = products.map(p => productCard(p)).join('');
+}
+
+function onLangChange() { initPage(); renderHome(); }
+
+initPage();
+renderHome();
+</script>
+</body>
+</html>

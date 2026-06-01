@@ -1,0 +1,32 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]:
+      - link "Handly" [ref=e5] [cursor=pointer]:
+        - /url: /
+      - button "☰" [ref=e6] [cursor=pointer]
+  - generic [ref=e8]:
+    - generic [ref=e9]: Handly
+    - generic [ref=e10]:
+      - generic [ref=e11] [cursor=pointer]: 로그인
+      - generic [ref=e12] [cursor=pointer]: 회원가입
+    - generic [ref=e13]:
+      - generic [ref=e14]:
+        - generic [ref=e15]: 이메일
+        - textbox [ref=e16]
+      - generic [ref=e17]:
+        - generic [ref=e18]: 비밀번호
+        - textbox [ref=e19]
+      - button "로그인" [ref=e20] [cursor=pointer]
+    - generic [ref=e21] [cursor=pointer]: 계정이 없으신가요? 회원가입 →
+  - contentinfo [ref=e22]:
+    - generic [ref=e23]:
+      - generic [ref=e24]:
+        - generic [ref=e25]: Handly
+        - paragraph [ref=e26]: © 2025 Handly. 손으로 만든 이야기.
+      - generic [ref=e27]:
+        - link "홈" [ref=e28] [cursor=pointer]:
+          - /url: /
+        - link "쇼핑" [ref=e29] [cursor=pointer]:
+          - /url: /shop
+        - link "로그인" [ref=e30] [cursor=pointer]:
+          - /url: /auth

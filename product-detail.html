@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handly — 상품 상세</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<div style="max-width:1000px;margin:0 auto;padding:18px 20px 0">
+  <a href="javascript:history.back()" style="font-size:.85rem;color:var(--muted)">← 뒤로</a>
+</div>
+
+<div class="detail-layout" id="detailLayout">
+  <div style="text-align:center;padding:60px;color:var(--muted)">로딩 중...</div>
+</div>
+
+<div class="section" style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">관련 상품</h2>
+  </div>
+  <div class="product-grid" id="relatedGrid"></div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+function renderDetail() {
+  const id = new URLSearchParams(location.search).get('id');
+  const p  = id ? Store.getProductById(id) : null;
+  if (!p) {
+    document.getElementById('detailLayout').innerHTML = '<div style="text-align:center;padding:60px;color:var(--muted)">상품을 찾을 수 없어요</div>';
+    return;
+  }
+  document.title = `Handly — ${productTitle(p)}`;
+  const seller = Store.getUserById(p.sellerId);
+  const cat    = Store.getCategories().find(c => c.id === p.category);
+
+  document.getElementById('detailLayout').innerHTML = `
+    <div class="detail-img">
+      <img src="${p.image}" alt="${productTitle(p)}" onerror="this.src='https://picsum.photos/seed/fallback/500/500'">
+    </div>
+    <div class="detail-info">
+      <div class="detail-cat">${cat ? catName(cat) : ''}</div>
+      <h1 class="detail-title">${productTitle(p)}</h1>
+      <div class="detail-price">${Store.formatPrice(p.price)}</div>
+      ${seller ? `
+      <div class="detail-seller-card">
+        <div class="seller-avatar">${seller.name[0]}</div>
+        <div class="seller-info">
+          <div class="name"><span data-i18n="detail.sold_by"></span> ${seller.name}</div>
+          <div class="bio">${seller.bio || ''}</div>
+        </div>
+      </div>` : ''}
+      <div class="detail-btns">
+        <button class="btn-cart" onclick="addToCartAction('${p.id}')" data-i18n="detail.add_cart"></button>
+        <button class="btn-buy" onclick="buyNow('${p.id}')" data-i18n="detail.buy"></button>
+      </div>
+      <div class="detail-desc">
+        <div class="detail-desc-title" data-i18n="detail.desc"></div>
+        <p>${productDesc(p)}</p>
+      </div>
+    </div>`;
+
+  // 관련 상품 (같은 카테고리, 자신 제외)
+  const related = Store.getProducts().filter(x => x.category === p.category && x.id !== p.id).slice(0,4);
+  document.getElementById('relatedGrid').innerHTML = related.map(r => productCard(r)).join('');
+  applyI18n();
+}
+
+function buyNow(id) {
+  Store.addToCart(id);
+  location.href = 'cart.html';
+}
+
+function onLangChange() { initPage(); renderDetail(); }
+
+initPage();
+renderDetail();
+</script>
+</body>
+</html>

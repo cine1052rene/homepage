@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handly — 관리자</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<div class="admin-page">
+  <h1 class="page-title" data-i18n="admin.title"></h1>
+  <p class="page-sub">Handly 마켓 관리 패널</p>
+
+  <!-- 1. 입점 대기 작가 -->
+  <div class="admin-section">
+    <h2 data-i18n="admin.pending_sellers"></h2>
+    <div id="pendingList"></div>
+  </div>
+
+  <!-- 2. 카테고리 관리 -->
+  <div class="admin-section">
+    <h2 data-i18n="admin.categories"></h2>
+    <div id="catList"></div>
+    <div class="cat-add-form" style="margin-top:14px">
+      <input class="form-input" id="newCatKo"   data-i18n-ph="admin.cat.name_ko" placeholder="한국어 이름">
+      <input class="form-input" id="newCatEn"   data-i18n-ph="admin.cat.name_en" placeholder="English">
+      <input class="form-input" id="newCatIcon" data-i18n-ph="admin.cat.icon"    placeholder="🎁" maxlength="4">
+      <button class="btn-primary" onclick="addCategory()" data-i18n="admin.cat.save"></button>
+    </div>
+  </div>
+
+  <!-- 3. 전체 상품 -->
+  <div class="admin-section">
+    <h2 data-i18n="admin.all_products"></h2>
+    <table class="product-table" id="allProductsTbl">
+      <thead>
+        <tr>
+          <th>이미지</th><th>상품명</th><th>작가</th><th>가격</th><th>카테고리</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="allProductsBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer id="footer"></footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+function requireAdmin() { return Auth.requireAdmin(); }
+
+function renderPending() {
+  const list = Store.getPendingSellers();
+  const el   = document.getElementById('pendingList');
+  if (list.length === 0) {
+    el.innerHTML = `<p style="color:var(--muted);font-size:.88rem;padding:10px 0" data-i18n="admin.no_pending"></p>`;
+    applyI18n(); return;
+  }
+  el.innerHTML = list.map(u => `
+    <div class="seller-row">
+      <div class="seller-avatar" style="width:40px;height:40px;border-radius:50%;background:var(--primary-light);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">${u.name[0]}</div>
+      <div class="seller-row-info">
+        <div class="seller-row-name">${u.name}</div>
+        <div class="seller-row-email">${u.email}${u.bio ? ' · ' + u.bio : ''}</div>
+      </div>
+      <span class="badge pending" data-i18n="badge.pending"></span>
+      <button class="btn-approve" onclick="approveSeller('${u.id}')" data-i18n="admin.approve"></button>
+      <button class="btn-reject"  onclick="rejectSeller('${u.id}')"  data-i18n="admin.reject"></button>
+    </div>`).join('');
+  applyI18n();
+}
+
+function approveSeller(id) {
+  Store.updateUser(id, { status: 'approved' });
+  showToast('✅ 승인됐어요');
+  renderPending();
+}
+function rejectSeller(id) {
+  if (!confirm('거절하시겠어요? 계정이 삭제됩니다.')) return;
+  const users = Store.getUsers().filter(u => u.id !== id);
+  Store.saveUsers(users);
+  showToast('거절됐어요');
+  renderPending();
+}
+
+function renderCategories() {
+  const cats = Store.getCategories();
+  document.getElementById('catList').innerHTML = cats.map(c => `
+    <div class="cat-row">
+      <span class="cat-row-icon">${c.icon}</span>
+      <span class="cat-row-name">${c.name_ko} / ${c.name_en}</span>
+      <button class="tbl-btn delete" onclick="deleteCategory('${c.id}')" data-i18n="admin.cat.delete"></button>
+    </div>`).join('');
+  applyI18n();
+}
+
+function addCategory() {
+  const ko   = document.getElementById('newCatKo').value.trim();
+  const en   = document.getElementById('newCatEn').value.trim();
+  const icon = document.getElementById('newCatIcon').value.trim() || '📦';
+  if (!ko || !en) { alert('한국어/영어 이름을 모두 입력해주세요'); return; }
+  const id = ko.replace(/\s+/g, '_').toLowerCase() + '_' + Date.now();
+  Store.addCategory({ id, name_ko: ko, name_en: en, icon });
+  ['newCatKo','newCatEn','newCatIcon'].forEach(i => document.getElementById(i).value = '');
+  renderCategories();
+  showToast(t('msg.saved'));
+}
+
+function deleteCategory(id) {
+  if (!confirm('카테고리를 삭제할까요?')) return;
+  Store.deleteCategory(id);
+  renderCategories();
+  showToast(t('msg.deleted'));
+}
+
+function renderAllProducts() {
+  const products = Store.getProducts();
+  const cats     = Store.getCategories();
+  document.getElementById('allProductsBody').innerHTML = products.map(p => {
+    const seller = Store.getUserById(p.sellerId);
+    const cat    = cats.find(c => c.id === p.category);
+    return `<tr>
+      <td><img src="${p.image}" style="width:48px;height:48px;object-fit:cover;border-radius:8px" onerror="this.src='https://picsum.photos/seed/fallback/100/100'"></td>
+      <td style="font-weight:700">${productTitle(p)}</td>
+      <td>${seller ? seller.name : '-'}</td>
+      <td>${Store.formatPrice(p.price)}</td>
+      <td>${cat ? `${cat.icon} ${catName(cat)}` : ''}</td>
+      <td><button class="tbl-btn delete" onclick="adminDeleteProduct('${p.id}')" data-i18n="admin.product_delete"></button></td>
+    </tr>`;
+  }).join('');
+  applyI18n();
+}
+
+function adminDeleteProduct(id) {
+  if (!confirm('상품을 삭제할까요?')) return;
+  Store.deleteProduct(id);
+  renderAllProducts();
+  showToast(t('msg.deleted'));
+}
+
+function onLangChange() { initPage(); renderPage(); }
+
+function renderPage() {
+  renderPending();
+  renderCategories();
+  renderAllProducts();
+  applyI18n();
+}
+
+initPage();
+if (!requireAdmin()) { /* redirect */ } else { renderPage(); }
+</script>
+</body>
+</html>

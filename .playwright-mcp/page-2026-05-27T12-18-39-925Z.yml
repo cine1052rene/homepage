@@ -1,0 +1,151 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - generic [ref=e3]:
+      - link "🌿 Handly" [ref=e4] [cursor=pointer]:
+        - /url: index.html
+      - generic [ref=e5]:
+        - link "홈" [ref=e6] [cursor=pointer]:
+          - /url: index.html
+        - link "쇼핑" [ref=e7] [cursor=pointer]:
+          - /url: products.html
+        - link "장바구니" [ref=e8] [cursor=pointer]:
+          - /url: cart.html
+        - link "로그인" [ref=e9] [cursor=pointer]:
+          - /url: auth.html
+        - link "회원가입" [ref=e10] [cursor=pointer]:
+          - /url: auth.html?tab=register
+        - button "EN" [ref=e11] [cursor=pointer]
+  - generic [ref=e13]:
+    - complementary [ref=e14]:
+      - generic [ref=e15]: 전체 상품
+      - generic [ref=e16]:
+        - generic [ref=e17] [cursor=pointer]:
+          - generic [ref=e18]: 🛍️
+          - generic [ref=e19]: 전체 상품
+        - generic [ref=e20] [cursor=pointer]:
+          - generic [ref=e21]: 💍
+          - generic [ref=e22]: 액세서리 · 주얼리
+        - generic [ref=e23] [cursor=pointer]:
+          - generic [ref=e24]: 🧵
+          - generic [ref=e25]: 패브릭 · 소품
+        - generic [ref=e26] [cursor=pointer]:
+          - generic [ref=e27]: 🎨
+          - generic [ref=e28]: 그림 · 일러스트
+    - generic [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - generic [ref=e32]: 🔍
+          - textbox "상품 검색..." [ref=e33]
+        - combobox [ref=e34]:
+          - option "최신순" [selected]
+          - option "낮은 가격순"
+          - option "높은 가격순"
+      - generic [ref=e35]:
+        - generic [ref=e36] [cursor=pointer]:
+          - img "미니 캔버스 추상화" [ref=e38]
+          - generic [ref=e39]:
+            - paragraph [ref=e40]: 박서연
+            - heading "미니 캔버스 추상화" [level=3] [ref=e41]
+            - generic [ref=e42]:
+              - generic [ref=e43]: ₩45,000
+              - button [ref=e44]
+        - generic [ref=e45] [cursor=pointer]:
+          - img "핸드페인팅 에코백" [ref=e47]
+          - generic [ref=e48]:
+            - paragraph [ref=e49]: 이하은
+            - heading "핸드페인팅 에코백" [level=3] [ref=e50]
+            - generic [ref=e51]:
+              - generic [ref=e52]: ₩19,000
+              - button [ref=e53]
+        - generic [ref=e54] [cursor=pointer]:
+          - img "수채화 꽃다발" [ref=e56]
+          - generic [ref=e57]:
+            - paragraph [ref=e58]: 박서연
+            - heading "수채화 꽃다발" [level=3] [ref=e59]
+            - generic [ref=e60]:
+              - generic [ref=e61]: ₩30,000
+              - button [ref=e62]
+        - generic [ref=e63] [cursor=pointer]:
+          - img "터키석 팔찌" [ref=e65]
+          - generic [ref=e66]:
+            - paragraph [ref=e67]: 김민지
+            - heading "터키석 팔찌" [level=3] [ref=e68]
+            - generic [ref=e69]:
+              - generic [ref=e70]: ₩22,000
+              - button [ref=e71]
+        - generic [ref=e72] [cursor=pointer]:
+          - img "자수 쿠션커버" [ref=e74]
+          - generic [ref=e75]:
+            - paragraph [ref=e76]: 이하은
+            - heading "자수 쿠션커버" [level=3] [ref=e77]
+            - generic [ref=e78]:
+              - generic [ref=e79]: ₩28,000
+              - button [ref=e80]
+        - generic [ref=e81] [cursor=pointer]:
+          - img "고양이 일러스트 프린트" [ref=e83]
+          - generic [ref=e84]:
+            - paragraph [ref=e85]: 박서연
+            - heading "고양이 일러스트 프린트" [level=3] [ref=e86]
+            - generic [ref=e87]:
+              - generic [ref=e88]: ₩20,000
+              - button [ref=e89]
+        - generic [ref=e90] [cursor=pointer]:
+          - img "실버 와이어 반지" [ref=e92]
+          - generic [ref=e93]:
+            - paragraph [ref=e94]: 김민지
+            - heading "실버 와이어 반지" [level=3] [ref=e95]
+            - generic [ref=e96]:
+              - generic [ref=e97]: ₩14,000
+              - button [ref=e98]
+        - generic [ref=e99] [cursor=pointer]:
+          - img "코바늘 곰돌이 인형" [ref=e101]
+          - generic [ref=e102]:
+            - paragraph [ref=e103]: 이하은
+            - heading "코바늘 곰돌이 인형" [level=3] [ref=e104]
+            - generic [ref=e105]:
+              - generic [ref=e106]: ₩35,000
+              - button [ref=e107]
+        - generic [ref=e108] [cursor=pointer]:
+          - img "리넨 미니 파우치" [ref=e110]
+          - generic [ref=e111]:
+            - paragraph [ref=e112]: 이하은
+            - heading "리넨 미니 파우치" [level=3] [ref=e113]
+            - generic [ref=e114]:
+              - generic [ref=e115]: ₩12,000
+              - button [ref=e116]
+        - generic [ref=e117] [cursor=pointer]:
+          - img "자개 꽃 목걸이" [ref=e119]
+          - generic [ref=e120]:
+            - paragraph [ref=e121]: 김민지
+            - heading "자개 꽃 목걸이" [level=3] [ref=e122]
+            - generic [ref=e123]:
+              - generic [ref=e124]: ₩32,000
+              - button [ref=e125]
+        - generic [ref=e126] [cursor=pointer]:
+          - img "달빛 비즈 귀걸이" [ref=e128]
+          - generic [ref=e129]:
+            - paragraph [ref=e130]: 김민지
+            - heading "달빛 비즈 귀걸이" [level=3] [ref=e131]
+            - generic [ref=e132]:
+              - generic [ref=e133]: ₩18,000
+              - button [ref=e134]
+        - generic [ref=e135] [cursor=pointer]:
+          - img "봄 풍경 아트 프린트" [ref=e137]
+          - generic [ref=e138]:
+            - paragraph [ref=e139]: 박서연
+            - heading "봄 풍경 아트 프린트" [level=3] [ref=e140]
+            - generic [ref=e141]:
+              - generic [ref=e142]: ₩25,000
+              - button [ref=e143]
+  - contentinfo [ref=e144]:
+    - generic [ref=e145]:
+      - generic [ref=e146]:
+        - generic [ref=e147]: 🌿 Handly
+        - paragraph [ref=e148]: © 2025 Handly. 손으로 만든 이야기.
+      - generic [ref=e149]:
+        - link "쇼핑" [ref=e150] [cursor=pointer]:
+          - /url: products.html
+        - link "작가로 입점하기" [ref=e151] [cursor=pointer]:
+          - /url: auth.html?tab=register&role=seller
+        - link "장바구니" [ref=e152] [cursor=pointer]:
+          - /url: cart.html
