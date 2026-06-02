@@ -26,6 +26,7 @@ function renderNav() {
       <div class="nav-links">
         <a href="index.html" data-i18n="nav.home"></a>
         <a href="products.html" data-i18n="nav.shop"></a>
+        <a href="calendar.html" style="display:flex;align-items:center;gap:4px">🌙 Moon</a>
         <a href="cart.html" class="nav-cart">
           <span data-i18n="nav.cart"></span>${cartBadge}
         </a>

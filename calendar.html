@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Moon Sign Calendar — Handly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── CALENDAR PAGE ───────────────────────── */
+    .cal-page { max-width: 960px; margin: 0 auto; padding: 36px 20px 80px; }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .cal-title { font-size: 1.5rem; font-weight: 800; }
+    .cal-nav { display: flex; align-items: center; gap: 12px; }
+    .cal-nav-btn { background: var(--accent-bg); border: 1px solid var(--border); color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s; }
+    .cal-nav-btn:hover { background: var(--border); }
+    .cal-month-label { font-size: 1.1rem; font-weight: 700; min-width: 90px; text-align: center; }
+    .cal-today-btn { background: var(--primary); color: #fff; border: none; padding: 7px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: background .2s; }
+    .cal-today-btn:hover { background: var(--primary-dark); }
+
+    /* ── CALENDAR GRID ───────────────────────── */
+    .cal-grid { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+    .cal-weekday { padding: 10px 0; text-align: center; font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .cal-weekday:first-child { color: #E05050; }
+    .cal-weekday:last-child  { color: #4080D0; }
+    .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); }
+    .cal-day { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); min-height: 90px; padding: 6px 6px 4px; position: relative; vertical-align: top; }
+    .cal-day:nth-child(7n) { border-right: none; }
+    .cal-day.other-month { background: #FAFAFA; }
+    .cal-day.today .day-num { background: var(--primary); color: #fff; border-radius: 50%; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+    .day-num { font-size: 0.85rem; font-weight: 600; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+    .cal-day:nth-child(7n+1) .day-num { color: #E05050; }
+    .cal-day:nth-child(7n)   .day-num { color: #4080D0; }
+    .cal-day.other-month .day-num { color: #CCBBA8; }
+    .day-holiday { font-size: 0.62rem; color: #E05050; font-weight: 600; margin-bottom: 2px; }
+
+    /* ── MOON SIGN BARS ──────────────────────── */
+    .moon-bars { display: flex; flex-direction: column; gap: 2px; }
+    .moon-bar {
+      display: flex; align-items: center;
+      height: 18px; padding: 0 5px;
+      font-size: 0.68rem; font-weight: 600;
+      color: #fff; border-radius: 0;
+      white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; cursor: pointer;
+      transition: opacity .15s;
+    }
+    .moon-bar:hover { opacity: 0.85; }
+    .moon-bar.bar-start { border-radius: 9px 0 0 9px; margin-left: 2px; }
+    .moon-bar.bar-end   { border-radius: 0 9px 9px 0; margin-right: 2px; }
+    .moon-bar.bar-only  { border-radius: 9px; margin: 0 2px; }
+    .moon-bar.bar-mid   { border-radius: 0; }
+    .moon-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 별자리별 색상 */
+    .sign-aries       { background: #5B8DD9; }
+    .sign-taurus      { background: #5BA88D; }
+    .sign-gemini      { background: #D9A05B; }
+    .sign-cancer      { background: #9B7FD4; }
+    .sign-leo         { background: #D97B5B; }
+    .sign-virgo       { background: #5BA8C8; }
+    .sign-libra       { background: #8DD95B; }
+    .sign-scorpio     { background: #D95B8D; }
+    .sign-sagittarius { background: #5BD9C8; }
+    .sign-capricorn   { background: #7B9FD4; }
+    .sign-aquarius    { background: #A85BD9; }
+    .sign-pisces      { background: #5BD97B; }
+
+    /* ── LEGEND ──────────────────────────────── */
+    .cal-legend { margin-top: 24px; background: var(--surface); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow); }
+    .cal-legend h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 14px; }
+    .legend-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 500; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── DETAIL POPUP ────────────────────────── */
+    .moon-detail { display: none; position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1A0F0A; color: #fff; padding: 12px 22px; border-radius: 14px; font-size: 0.88rem; font-weight: 500; z-index: 300; max-width: 90vw; text-align: center; animation: popIn .2s ease; }
+    .moon-detail.show { display: block; }
+
+    @media (max-width: 600px) {
+      .cal-day { min-height: 64px; padding: 4px 2px 2px; }
+      .moon-bar { height: 14px; font-size: 0.6rem; }
+      .legend-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<nav id="navbar"></nav>
+
+<div class="cal-page">
+  <div class="cal-header">
+    <div>
+      <h1 class="cal-title">🌙 Moon Sign Calendar</h1>
+      <p class="page-sub" style="margin-bottom:0">달이 머무는 별자리를 한눈에 확인하세요</p>
+    </div>
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+      <span class="cal-month-label" id="monthLabel"></span>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+      <button class="cal-today-btn" onclick="goToday()">오늘</button>
+    </div>
+  </div>
+
+  <!-- 캘린더 그리드 -->
+  <div class="cal-grid">
+    <div class="cal-weekdays">
+      <div class="cal-weekday">일</div>
+      <div class="cal-weekday">월</div>
+      <div class="cal-weekday">화</div>
+      <div class="cal-weekday">수</div>
+      <div class="cal-weekday">목</div>
+      <div class="cal-weekday">금</div>
+      <div class="cal-weekday">토</div>
+    </div>
+    <div class="cal-days" id="calDays"></div>
+  </div>
+
+  <!-- 범례 -->
+  <div class="cal-legend">
+    <h3>🔮 별자리 안내</h3>
+    <div class="legend-grid" id="legendGrid"></div>
+  </div>
+</div>
+
+<!-- 상세 팝업 -->
+<div class="moon-detail" id="moonDetail"></div>
+
+<div id="footer"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+// ── Moon Sign 데이터 ────────────────────────────────────
+// 형식: { start: 'YYYY-MM-DD HH:MM', end: 'YYYY-MM-DD HH:MM', sign: '별자리명', symbol: '기호', css: 'class명' }
+const MOON_SIGNS = [
+  { start:'2026-05-30', end:'2026-06-01', sign:'사수자리', symbol:'♐', css:'sign-sagittarius' },
+  { start:'2026-06-02', end:'2026-06-04', sign:'염소자리', symbol:'♑', css:'sign-capricorn' },
+  { start:'2026-06-04', end:'2026-06-07', sign:'물병자리', symbol:'♒', css:'sign-aquarius' },
+  { start:'2026-06-07', end:'2026-06-09', sign:'물고기자리', symbol:'♓', css:'sign-pisces' },
+  { start:'2026-06-09', end:'2026-06-12', sign:'양자리',   symbol:'♈', css:'sign-aries' },
+  { start:'2026-06-12', end:'2026-06-14', sign:'황소자리', symbol:'♉', css:'sign-taurus' },
+  { start:'2026-06-14', end:'2026-06-17', sign:'쌍둥이자리', symbol:'♊', css:'sign-gemini' },
+  { start:'2026-06-17', end:'2026-06-19', sign:'게자리',   symbol:'♋', css:'sign-cancer' },
+  { start:'2026-06-19', end:'2026-06-22', sign:'사자자리', symbol:'♌', css:'sign-leo' },
+  { start:'2026-06-22', end:'2026-06-24', sign:'처녀자리', symbol:'♍', css:'sign-virgo' },
+  { start:'2026-06-24', end:'2026-06-27', sign:'천칭자리', symbol:'♎', css:'sign-libra' },
+  { start:'2026-06-27', end:'2026-06-29', sign:'전갈자리', symbol:'♏', css:'sign-scorpio' },
+  { start:'2026-06-29', end:'2026-07-01', sign:'사수자리', symbol:'♐', css:'sign-sagittarius' },
+  { start:'2026-07-01', end:'2026-07-04', sign:'염소자리', symbol:'♑', css:'sign-capricorn' },
+  { start:'2026-07-04', end:'2026-07-06', sign:'물병자리', symbol:'♒', css:'sign-aquarius' },
+  { start:'2026-07-06', end:'2026-07-08', sign:'물고기자리', symbol:'♓', css:'sign-pisces' },
+];
+
+// 공휴일
+const HOLIDAYS = {
+  '2026-06-03': '지방선거',
+  '2026-06-06': '현충일',
+};
+
+// ── 상태 ─────────────────────────────────────────────
+let currentYear  = new Date().getFullYear();
+let currentMonth = new Date().getMonth(); // 0-based
+let detailTimer  = null;
+
+// ── 날짜 유틸 ─────────────────────────────────────────
+function toDateStr(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function parseDate(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+// 해당 날짜에 걸치는 Moon Sign들
+function getMoonSignsForDate(dateStr) {
+  return MOON_SIGNS.filter(ms => {
+    return dateStr >= ms.start && dateStr < ms.end;
+  });
+}
+
+// ── 렌더링 ────────────────────────────────────────────
+function renderCalendar() {
+  const label = document.getElementById('monthLabel');
+  label.textContent = `${currentYear}년 ${currentMonth+1}월`;
+
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(currentYear, currentMonth+1, 0).getDate();
+  const today = toDateStr(new Date());
+  const prevDays = new Date(currentYear, currentMonth, 0).getDate();
+
+  let html = '';
+  let totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    let dayNum, year, month, isOther = false;
+
+    if (i < firstDay) {
+      // 이전 달
+      dayNum = prevDays - firstDay + i + 1;
+      year = currentMonth === 0 ? currentYear - 1 : currentYear;
+      month = currentMonth === 0 ? 12 : currentMonth;
+      isOther = true;
+    } else if (i >= firstDay + daysInMonth) {
+      // 다음 달
+      dayNum = i - firstDay - daysInMonth + 1;
+      year = currentMonth === 11 ? currentYear + 1 : currentYear;
+      month = currentMonth === 11 ? 1 : currentMonth + 2;
+      isOther = true;
+    } else {
+      dayNum = i - firstDay + 1;
+      year = currentYear;
+      month = currentMonth + 1;
+    }
+
+    const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(dayNum).padStart(2,'0')}`;
+    const isToday = dateStr === today;
+    const holiday = HOLIDAYS[dateStr];
+    const moonSigns = getMoonSignsForDate(dateStr);
+
+    // 다음 날 날짜 문자열 계산 (bar 종료 여부 판단용)
+    const nextDate = new Date(year, month-1, dayNum+1);
+    const nextDateStr = toDateStr(nextDate);
+    const prevDate = new Date(year, month-1, dayNum-1);
+    const prevDateStr = toDateStr(prevDate);
+
+    // Moon Sign bars HTML
+    let barsHtml = moonSigns.map(ms => {
+      const isStart = ms.start === dateStr;
+      const isEnd   = nextDateStr >= ms.end;
+      const isOnly  = isStart && isEnd;
+
+      let posClass = 'bar-mid';
+      if (isOnly)       posClass = 'bar-only';
+      else if (isStart) posClass = 'bar-start';
+      else if (isEnd)   posClass = 'bar-end';
+
+      const showText = isStart || isOnly || (i % 7 === 0); // 시작, 단독, 또는 주 첫날
+      const label    = showText ? `${ms.symbol} ${ms.sign}` : '';
+
+      return `<div class="moon-bar ${ms.css} ${posClass}"
+        onclick="showMoonDetail(event,'${ms.sign}','${ms.symbol}','${ms.start}','${ms.end}')"
+        title="${ms.symbol} ${ms.sign}: ${ms.start} ~ ${ms.end}">
+        <span class="moon-bar-text">${label}</span>
+      </div>`;
+    }).join('');
+
+    html += `
+      <div class="cal-day${isOther ? ' other-month' : ''}${isToday ? ' today' : ''}">
+        <div class="day-num">${dayNum}</div>
+        ${holiday ? `<div class="day-holiday">${holiday}</div>` : ''}
+        <div class="moon-bars">${barsHtml}</div>
+      </div>`;
+  }
+
+  document.getElementById('calDays').innerHTML = html;
+}
+
+function renderLegend() {
+  const signs = [
+    {sign:'양자리', symbol:'♈', css:'sign-aries'},
+    {sign:'황소자리', symbol:'♉', css:'sign-taurus'},
+    {sign:'쌍둥이자리', symbol:'♊', css:'sign-gemini'},
+    {sign:'게자리', symbol:'♋', css:'sign-cancer'},
+    {sign:'사자자리', symbol:'♌', css:'sign-leo'},
+    {sign:'처녀자리', symbol:'♍', css:'sign-virgo'},
+    {sign:'천칭자리', symbol:'♎', css:'sign-libra'},
+    {sign:'전갈자리', symbol:'♏', css:'sign-scorpio'},
+    {sign:'사수자리', symbol:'♐', css:'sign-sagittarius'},
+    {sign:'염소자리', symbol:'♑', css:'sign-capricorn'},
+    {sign:'물병자리', symbol:'♒', css:'sign-aquarius'},
+    {sign:'물고기자리', symbol:'♓', css:'sign-pisces'},
+  ];
+  document.getElementById('legendGrid').innerHTML = signs.map(s => `
+    <div class="legend-item">
+      <div class="legend-dot ${s.css}"></div>
+      <span>${s.symbol} ${s.sign}</span>
+    </div>`).join('');
+}
+
+// ── 이벤트 핸들러 ─────────────────────────────────────
+function changeMonth(delta) {
+  currentMonth += delta;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0)  { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+function goToday() {
+  const now = new Date();
+  currentYear  = now.getFullYear();
+  currentMonth = now.getMonth();
+  renderCalendar();
+}
+
+function showMoonDetail(e, sign, symbol, start, end) {
+  e.stopPropagation();
+  const el = document.getElementById('moonDetail');
+  el.textContent = `${symbol} ${sign}  ${start} ~ ${end}`;
+  el.classList.add('show');
+  clearTimeout(detailTimer);
+  detailTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+document.addEventListener('click', () => {
+  document.getElementById('moonDetail').classList.remove('show');
+});
+
+// ── 초기화 ────────────────────────────────────────────
+initPage();
+renderCalendar();
+renderLegend();
+</script>
+</body>
+</html>
